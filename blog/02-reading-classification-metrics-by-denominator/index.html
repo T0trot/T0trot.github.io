@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://t0trot.github.io/blog/02-reading-classification-metrics-by-denominator/"><meta name="description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta property="og:site_name" content="박종훈"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="og:url" content="https://t0trot.github.io/blog/02-reading-classification-metrics-by-denominator/"><meta property="og:title" content="정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈"><meta property="og:description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta property="og:image" content="https://t0trot.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="박종훈, Tony Park | 문제를 풀어가는 사람"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈"><meta name="twitter:description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta name="twitter:image" content="https://t0trot.github.io/og-image.png"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@500;600;700&display=swap"><link rel="stylesheet" href="/_astro/BaseLayout.CkkgwRIl.css"></head><body id="top"><a class="skip-link" href="#main">본문으로 바로가기</a><div class="reading-progress" id="reading-progress" aria-hidden="true"></div><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/"><span class="brand-name">박종훈</span><span class="brand-sub">Data / AI</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="/#projects">프로젝트</a><a href="/#timeline">경험</a><a href="/#strengths">일하는 방식</a><a href="/blog" aria-current="location">블로그</a></nav></div></header><main id="main"><article class="case-wrap"><a class="back-link" href="/blog">← 글 목록으로 돌아가기</a><header class="case-header"><div class="project-top"><span class="project-cat">DATA</span><time class="project-period" datetime="2026-12-15">2026-12-15</time></div><h1>정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록</h1><p class="case-lead" style="margin-bottom: 16px;">SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다.</p><div class="tag-row"><span class="tag">#데이터분석</span><span class="tag">#분류지표</span><span class="tag">#재현율</span><span class="tag">#정밀도</span></div></header><div class="prose"><h2 id="1-숫자-하나만-보면-완전히-틀린-판단을-하게-된다">1. 숫자 하나만 보면 완전히 틀린 판단을 하게 된다</h2>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin"><title>정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://t0trot.github.io/blog/02-reading-classification-metrics-by-denominator/"><meta name="description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta property="og:site_name" content="박종훈"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="article"><meta property="og:url" content="https://t0trot.github.io/blog/02-reading-classification-metrics-by-denominator/"><meta property="og:title" content="정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈"><meta property="og:description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta property="og:image" content="https://t0trot.github.io/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="박종훈, Tony Park | 문제를 풀어가는 사람"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록 | 박종훈"><meta name="twitter:description" content="SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다."><meta name="twitter:image" content="https://t0trot.github.io/og-image.png"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@500;600;700&display=swap"><link rel="stylesheet" href="/_astro/BaseLayout.CkkgwRIl.css"></head><body id="top"><a class="skip-link" href="#main">본문으로 바로가기</a><div class="reading-progress" id="reading-progress" aria-hidden="true"></div><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/"><span class="brand-name">박종훈</span><span class="brand-sub">Data / AI</span></a><nav class="site-nav" aria-label="주요 메뉴"><a href="/#projects">프로젝트</a><a href="/#timeline">경험</a><a href="/#strengths">일하는 방식</a><a href="/blog" aria-current="location">블로그</a></nav></div></header><main id="main"><article class="case-wrap"><a class="back-link" href="/blog">← 글 목록으로 돌아가기</a><header class="case-header"><div class="project-top"><span class="project-cat">DATA</span><time class="project-period" datetime="2026-12-15">2026-12-15</time></div><h1>정밀도 100%인데 부도 재현율은 1%, 분류 지표를 분모부터 다시 읽은 기록</h1><p class="case-lead" style="margin-bottom: 16px;">SBA 대출 부도 예측과 제조 품질 이상 탐지 경험을 돌아보며, 전체 정확도보다 분모와 오류 비용을 먼저 확인해야 하는 이유를 정리했습니다.</p><div class="tag-row"><span class="tag">#데이터분석</span><span class="tag">#분류지표</span><span class="tag">#재현율</span><span class="tag">#정밀도</span></div></header><div class="prose"><h2 id="1-숫자-하나만-보면-완전히-틀린-판단을-하게-된다">1. 숫자 하나만 보면 완전히 틀린 판단을 하게 된다</h2>
 <p>UC Berkeley 수업에서 미국 중소기업청(SBA) 대출 2,102건의 부도 여부를 예측할 때 겪은 일입니다. 전체 표본 중 부도 비율은 32.6%였고, 평가 데이터 421건 가운데 실제 부도는 148건이었습니다.</p>
 <p>로지스틱 회귀 모델의 결과를 처음 표로 뽑았을 때 <strong>부도 정밀도가 100%</strong>로 나왔습니다. 숫자만 보면 완벽해 보였습니다. 하지만 바로 옆 칸의 부도 재현율은 1%였습니다.</p>
 <p>분모를 뜯어보니 이유가 단순했습니다. 모델이 부도로 예측한 건이 고작 2건이었고, 그 2건을 맞혀서 정밀도가 100%가 된 것입니다. 실제 부도 148건 중 146건은 정상 대출로 놓치고 있었고 비율로는 약 1.35%에 불과했으며 전체 정확도 역시 65%에 머물렀습니다. ROC-AUC는 0.87이었지만 기본 임계값에서는 거의 모든 대출을 정상으로 분류하고 있었습니다.</p>
@@ -13,4 +13,108 @@
 </ol>
 <h2 id="3-다음-분석에서-지키려는-기준">3. 다음 분석에서 지키려는 기준</h2>
 <p>SBA 프로젝트에서 아쉬웠던 점 하나도 함께 기록해 둡니다. 당시에는 모델을 비교해 고를 때 쓴 평가 자료(20%)로 최종 성능까지 같이 보고했습니다. 다음부터는 학습용 Train, 모델과 임계값 선택용 Validation, 마지막에 딱 한 번만 확인하는 최종 평가용 Holdout을 처음부터 분리해 숫자 자체가 과대평가되지 않도록 검증 기준부터 먼저 고정하려 합니다.</p>
-</div><nav class="case-nav" aria-label="이전 및 다음 글"><div></div><a href="/blog/01-why-separate-portfolio-and-notes" style="text-align: right;"><span>NEWER →</span><strong>포트폴리오와 공부 기록을 따로 두기로 한 이유</strong></a></nav></article></main><footer class="site-footer" id="contact"><div class="wrap footer-grid"><div><span class="section-kicker">CONTACT</span><h2 class="footer-title">편하게 연락해 주세요.</h2><p class="footer-sub">데이터 분석과 AI 프로덕트 포지션, 프로젝트 협업, 가벼운 이야기 모두 환영합니다.</p><div class="contact-links"><button type="button" class="contact-pill" id="copy-email" data-email="jhsinavro@gmail.com"><span>jhsinavro@gmail.com</span><span class="mono" style="color: var(--accent);">복사</span></button><a class="contact-pill" href="https://github.com/T0trot" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="contact-pill" href="https://www.linkedin.com/in/1jonghoon-park/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a class="contact-pill" href="/blog">Blog</a><span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span></div></div><div class="footer-right"><a class="to-top" href="#top">↑ 맨 위로</a><p class="copyright">© 2026 박종훈 (Tony Park)</p></div></div></footer><script type="module">var e=matchMedia(`(prefers-reduced-motion: no-preference)`);if(e.matches&&`IntersectionObserver`in window){let t=new IntersectionObserver(n=>{for(let r of n)r.isIntersecting&&(t.unobserve(r.target),r.boundingClientRect.top>0&&e.matches&&r.target.classList.add(`revealed`))});document.querySelectorAll(`.section-head, .project-list, .strength-grid, .timeline-item, .blog-banner, .post-row`).forEach(e=>t.observe(e))}if(document.getElementById(`projects`)){let e=document.querySelectorAll(`.site-nav a[href*="#"]`),t=Array.from(e,e=>document.querySelector(e.hash)),n,r=()=>{let r=window.innerHeight*.35,i=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-1,a=t.findIndex(e=>{if(i)return!1;let t=e?.getBoundingClientRect();return t&&t.top<=r&&t.bottom>r}),o=e[a];o!==n&&(n?.removeAttribute(`aria-current`),o?.setAttribute(`aria-current`,`location`),n=o)};window.addEventListener(`scroll`,r,{passive:!0}),window.addEventListener(`resize`,r),r()}if(!CSS.supports(`animation-timeline`,`scroll(root)`)){let e=document.getElementById(`reading-progress`);if(e){let t=()=>{let t=document.documentElement.scrollHeight-window.innerHeight,n=t>0?window.scrollY/t:0;e.style.transform=`scaleX(${Math.min(1,Math.max(0,n))})`};window.addEventListener(`scroll`,t,{passive:!0}),window.addEventListener(`resize`,t),`ResizeObserver`in window&&new ResizeObserver(t).observe(document.body),t()}}var t=document.getElementById(`copy-email`),n=document.getElementById(`copy-feedback`);if(t&&n){let e;t.addEventListener(`click`,async()=>{let r=t.getAttribute(`data-email`);if(r){try{await navigator.clipboard.writeText(r),n.textContent=`이메일이 복사되었습니다`}catch{n.textContent=`복사할 수 없습니다. 이메일 주소를 직접 복사해 주세요.`}n.classList.add(`show`),clearTimeout(e),e=window.setTimeout(()=>{n.classList.remove(`show`),n.textContent=``},3e3)}})}var r=[];window.addEventListener(`beforeprint`,()=>{r=Array.from(document.querySelectorAll(`details:not([open])`));for(let e of r)e.open=!0}),window.addEventListener(`afterprint`,()=>{for(let e of r)e.open=!1;r=[]});</script></body></html>
+</div><nav class="case-nav" aria-label="이전 및 다음 글"><div></div><a href="/blog/01-why-separate-portfolio-and-notes" style="text-align: right;"><span>NEWER →</span><strong>포트폴리오와 공부 기록을 따로 두기로 한 이유</strong></a></nav></article></main><footer class="site-footer" id="contact"><div class="wrap footer-grid"><div><span class="section-kicker">CONTACT</span><h2 class="footer-title">편하게 연락해 주세요.</h2><p class="footer-sub">데이터 분석과 AI 프로덕트 포지션, 프로젝트 협업, 가벼운 이야기 모두 환영합니다.</p><div class="contact-links"><button type="button" class="contact-pill" id="copy-email" data-email="jhsinavro@gmail.com"><span>jhsinavro@gmail.com</span><span class="mono" style="color: var(--accent);">복사</span></button><a class="contact-pill" href="https://github.com/T0trot" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="contact-pill" href="https://www.linkedin.com/in/1jonghoon-park/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a class="contact-pill" href="/blog">Blog</a><span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span></div></div><div class="footer-right"><a class="to-top" href="#top">↑ 맨 위로</a><p class="copyright">© 2026 박종훈 (Tony Park)</p></div></div><section class="wrap" id="visit-settings" aria-label="방문 분석 설정" hidden><p class="footer-sub">동의하면 Google Analytics가 쿠키를 사용해 본 페이지와 유입 경로, 이메일 복사와 GitHub 클릭 횟수를 기록합니다. 거부해도 모든 기능을 쓸 수 있고, 언제든 이곳에서 동의를 취소할 수 있습니다.</p><div class="contact-links"><button type="button" class="contact-pill" id="visit-allow">동의</button><button type="button" class="contact-pill" id="visit-deny">거부</button><span role="status"></span></div></section><script>(function(){const id = "G-C4LKS94BNQ";
+const canonicalUrl = "https://t0trot.github.io/blog/02-reading-classification-metrics-by-denominator/";
+
+    const page = new URL(canonicalUrl);
+    if (location.origin === page.origin) {
+      const key = 'portfolio.analytics.v1';
+      const settings = document.querySelector('#visit-settings');
+      const allow = settings.querySelector('#visit-allow');
+      const deny = settings.querySelector('#visit-deny');
+      const status = settings.querySelector('[role=status]');
+      let started = false;
+      function preference() {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function sync() {
+        const choice = preference();
+        const accepted = choice === 'yes';
+        allow.disabled = accepted;
+        deny.disabled = choice === 'no';
+        deny.textContent = accepted ? '동의 취소' : '거부';
+        status.textContent = accepted ? '동의함' : choice === 'no' ? '거부함' : '';
+        if (accepted && !started) {
+          started = true;
+          startAnalytics(() => preference() === 'yes');
+        } else if (!accepted && started) {
+          // Disable queued events before unloading the third-party script.
+          window['ga-disable-' + id] = true;
+          for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+            document.cookie = name + '=; Max-Age=0; Path=/; Secure';
+          }
+          location.reload();
+        }
+      }
+      function choose(value) {
+        try { localStorage.setItem(key, value); }
+        catch {
+          if (value === 'no' && started) window['ga-disable-' + id] = true;
+          status.textContent = '선택을 저장할 수 없습니다. 브라우저에서 사이트 데이터를 지워 주세요.';
+          return;
+        }
+        sync();
+      }
+      allow.onclick = () => choose('yes');
+      deny.onclick = () => choose('no');
+      window.addEventListener('storage', sync);
+      window.addEventListener('pageshow', sync);
+      settings.hidden = false;
+      sync();
+    }
+
+    function startAnalytics(preferenceAllowed) {
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+
+      // Only publish campaign labels we issue ourselves.
+      const params = new URLSearchParams(location.search);
+      const campaign = {};
+      for (const [key, allowed] of Object.entries({
+        source: ['resume', 'profile', 'newsletter'],
+        medium: ['pdf', 'social', 'email'],
+        campaign: ['portfolio', 'portfolio_2026'],
+      })) {
+        const value = params.get('utm_' + key);
+        if (allowed.includes(value)) campaign['campaign_' + key] = value;
+      }
+
+      let referrer = '';
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        if (ref.origin === location.origin) referrer = page.origin + '/';
+        else if (['google.com', 'www.google.com', 'www.google.co.kr', 'github.com',
+          'www.linkedin.com', 'www.bing.com', 'search.naver.com', 'm.search.naver.com']
+          .includes(ref.hostname)) referrer = 'https://' + ref.hostname + '/';
+      }
+
+      const config = {
+        cookie_domain: 'none',
+        send_page_view: false,
+        page_location: canonicalUrl,
+        page_title: page.pathname,
+        page_referrer: referrer,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        ...campaign,
+      };
+      gtag('set', config);
+      gtag('js', new Date());
+      gtag('config', id, config);
+      function track(name) {
+        if (preferenceAllowed()) gtag('event', name);
+      }
+      track('page_view');
+      document.addEventListener('portfolio:email-copied', () => track('email_copy'));
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href]');
+        if (link?.hostname === 'github.com') track('github_click');
+      });
+
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.referrerPolicy = 'no-referrer';
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.append(tag);
+    }
+  })();</script></footer><script type="module">var e=matchMedia(`(prefers-reduced-motion: no-preference)`);if(e.matches&&`IntersectionObserver`in window){let t=new IntersectionObserver(n=>{for(let r of n)r.isIntersecting&&(t.unobserve(r.target),r.boundingClientRect.top>0&&e.matches&&r.target.classList.add(`revealed`))});document.querySelectorAll(`.section-head, .project-list, .strength-grid, .timeline-item, .blog-banner, .post-row`).forEach(e=>t.observe(e))}if(document.getElementById(`projects`)){let e=document.querySelectorAll(`.site-nav a[href*="#"]`),t=Array.from(e,e=>document.querySelector(e.hash)),n,r=()=>{let r=window.innerHeight*.35,i=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-1,a=t.findIndex(e=>{if(i)return!1;let t=e?.getBoundingClientRect();return t&&t.top<=r&&t.bottom>r}),o=e[a];o!==n&&(n?.removeAttribute(`aria-current`),o?.setAttribute(`aria-current`,`location`),n=o)};window.addEventListener(`scroll`,r,{passive:!0}),window.addEventListener(`resize`,r),r()}if(!CSS.supports(`animation-timeline`,`scroll(root)`)){let e=document.getElementById(`reading-progress`);if(e){let t=()=>{let t=document.documentElement.scrollHeight-window.innerHeight,n=t>0?window.scrollY/t:0;e.style.transform=`scaleX(${Math.min(1,Math.max(0,n))})`};window.addEventListener(`scroll`,t,{passive:!0}),window.addEventListener(`resize`,t),`ResizeObserver`in window&&new ResizeObserver(t).observe(document.body),t()}}var t=document.getElementById(`copy-email`),n=document.getElementById(`copy-feedback`);if(t&&n){let e;t.addEventListener(`click`,async()=>{let r=t.getAttribute(`data-email`);if(r){try{await navigator.clipboard.writeText(r),document.dispatchEvent(new Event(`portfolio:email-copied`)),n.textContent=`이메일이 복사되었습니다`}catch{n.textContent=`복사할 수 없습니다. 이메일 주소를 직접 복사해 주세요.`}n.classList.add(`show`),clearTimeout(e),e=window.setTimeout(()=>{n.classList.remove(`show`),n.textContent=``},3e3)}})}var r=[];window.addEventListener(`beforeprint`,()=>{r=Array.from(document.querySelectorAll(`details:not([open])`));for(let e of r)e.open=!0}),window.addEventListener(`afterprint`,()=>{for(let e of r)e.open=!1;r=[]});</script></body></html>
